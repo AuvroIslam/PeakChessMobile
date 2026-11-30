@@ -1,23 +1,41 @@
 {
   "expo": {
-    "name": "PeakChessMobile",
-    "slug": "PeakChessMobile",
+    "name": "PeakChess",
+    "slug": "peakchess",
+    "scheme": "peakchess",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#161513",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "tech.peakchess.app"
     },
     "android": {
+      "package": "tech.peakchess.app",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#739552",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "softwareKeyboardLayoutMode": "resize"
     },
+    "plugins": [
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120,
+          "backgroundColor": "#161513"
+        }
+      ],
+      "expo-audio"
+    ],
     "web": {
       "favicon": "./assets/favicon.png"
     }
