@@ -1,7 +1,7 @@
 // The chessboard (the website's Board.tsx, for touch): tap a piece then a square, or drag it.
 // Colours, coordinates, move dots, the last-move tint and the slide speed come from Settings.
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, PanResponder, StyleSheet, Text, View, type GestureResponderEvent } from "react-native";
+import { Animated, PanResponder, PixelRatio, StyleSheet, Text, View, type GestureResponderEvent } from "react-native";
 import Svg, { Line, Polygon } from "react-native-svg";
 import { SvgXml } from "react-native-svg";
 import { Chess, type Square } from "chess.js";
@@ -51,11 +51,13 @@ function place(sq: string, flipped: boolean) {
   return flipped ? { col: 7 - f, row: r } : { col: f, row: 7 - r };
 }
 
-export function Board({ fen, size, orientation = "white", onMove, movable = "none", lastMove, highlights, arrows, still }: BoardProps) {
+export function Board({ fen, size: wanted, orientation = "white", onMove, movable = "none", lastMove, highlights, arrows, still }: BoardProps) {
   const settings = useSettings();
   const { light, dark } = boardColors(settings);
   const flipped = orientation === "black";
-  const sq = size / 8;
+  // whole device pixels per square, so no hairline seams show between squares
+  const sq = PixelRatio.roundToNearestPixel(Math.floor((wanted / 8) * PixelRatio.get()) / PixelRatio.get());
+  const size = sq * 8;
   const [selected, setSelected] = useState<Square | null>(null);
   const [drag, setDrag] = useState<Square | null>(null);
   const dragXY = useRef(new Animated.ValueXY()).current;

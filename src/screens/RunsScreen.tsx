@@ -57,7 +57,7 @@ function RunCard({ type, best, brand, art, onStart }: { type: RunType; best: num
       {brand && <BrandGlow />}
       {/* the picture on the right, cut off by the card's edges */}
       <View style={st.stage} pointerEvents="none">
-        <SvgXml xml={art} width="56%" height={150} style={st.pic} />
+        <SvgXml xml={art} width="50%" height={140} style={st.pic} />
       </View>
       <Text style={[st.title, { color: text }]}>{info.title}</Text>
       <Text style={[st.long, { color: muted }]}>{info.long}</Text>
@@ -80,7 +80,7 @@ const st = StyleSheet.create({
   stage: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
   pic: { position: "absolute", right: 4, bottom: 78 },
   title: { fontFamily: F.display, fontSize: 24, letterSpacing: -0.6 },
-  long: { marginTop: 8, maxWidth: "52%", fontSize: 14, lineHeight: 20 },
+  long: { marginTop: 8, maxWidth: "48%", fontSize: 14, lineHeight: 20 },
   best: { flexDirection: "row", alignItems: "baseline", gap: 8, marginTop: 14 },
   bestNum: { fontFamily: F.display, fontSize: 38, lineHeight: 42, letterSpacing: -1.2, fontVariant: ["tabular-nums"] },
   note: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 2 },
