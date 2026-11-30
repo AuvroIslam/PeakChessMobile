@@ -4,16 +4,19 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   EmailAuthProvider,
+  GoogleAuthProvider,
   createUserWithEmailAndPassword,
   linkWithCredential,
   onIdTokenChanged,
   sendPasswordResetEmail,
   signInAnonymously,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signOut as fbSignOut,
   updateProfile,
   type User,
 } from "firebase/auth";
+import { GoogleSignin, isErrorWithCode, isSuccessResponse, statusCodes } from "@react-native-google-signin/google-signin";
 import { auth, firebaseReachable, setFirebaseOnline } from "./firebase";
 import {
   NAME_RULE,
@@ -59,6 +62,9 @@ export class AuthFailure extends Error {
     this.name = "AuthFailure";
   }
 }
+
+// webClientId: the project's OAuth web client, so the ID token is one Firebase accepts.
+GoogleSignin.configure({ webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? "" });
 
 const MESSAGES: Record<string, string> = {
   "auth/popup-closed-by-user": "The Google window was closed before you picked an account.",
@@ -225,12 +231,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setTick((t) => t + 1);
   }, []);
 
-  // Google sign-in needs the native Google Sign-In SDK on Android (the website uses a popup), so the
-  // app signs in with email for now. README.md says what is needed to turn Google on.
+  // The website uses a Google popup; the app uses Android's own Google account picker and hands
+  // its ID token to Firebase. Same Google account = same Firebase user as on the website.
   const signInGoogle = useCallback(async (): Promise<AuthOutcome> => {
     requireOnline();
-    throw new AuthFailure("auth/operation-not-allowed", "Google sign-in isn't in the app yet. Sign in with your email and password.");
-  }, [requireOnline]);
+    let idToken: string | null = null;
+    try {
+      await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      // always show the account picker, like the website's prompt: "select_account"
+      await GoogleSignin.signOut().catch(() => undefined);
+      const res = await GoogleSignin.signIn();
+      if (!isSuccessResponse(res)) throw new AuthFailure("auth/popup-closed-by-user", MESSAGES["auth/popup-closed-by-user"]);
+      idToken = res.data.idToken;
+    } catch (e) {
+      if (e instanceof AuthFailure) throw e;
+      if (isErrorWithCode(e)) {
+        if (e.code === statusCodes.SIGN_IN_CANCELLED) throw new AuthFailure("auth/popup-closed-by-user", MESSAGES["auth/popup-closed-by-user"]);
+        if (e.code === statusCodes.IN_PROGRESS) throw new AuthFailure("auth/cancelled-popup-request", "Google sign-in is already open.");
+        if (e.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE)
+          throw new AuthFailure("auth/operation-not-allowed", "Google sign-in needs Google Play services. Sign in with email instead.");
+      }
+      console.warn("[auth] google", e);
+      throw new AuthFailure("auth/internal-error", "Google sign-in didn't work. Try again, or sign in with email.");
+    }
+    if (!idToken) throw new AuthFailure("auth/internal-error", "Google sign-in didn't work. Try again, or sign in with email.");
+    const cred = GoogleAuthProvider.credential(idToken);
+    const cur = auth.currentUser;
+    try {
+      if (cur?.isAnonymous) {
+        try {
+          const r = await linkWithCredential(cur, cred);
+          await afterLink(r.user, nameFromDisplayName(r.user.displayName));
+          return { switched: false };
+        } catch (e) {
+          const code = codeOf(e);
+          if (code !== "auth/credential-already-in-use" && code !== "auth/email-already-in-use") throw e;
+          // The Google account already has a PeakChess account: sign in to it.
+          await signInWithCredential(auth, cred);
+          return { switched: true };
+        }
+      }
+      await signInWithCredential(auth, cred);
+      return { switched: false };
+    } catch (e) {
+      throw fail(e);
+    }
+  }, [afterLink, requireOnline]);
 
   const signInEmail = useCallback(
     async (email: string, password: string): Promise<AuthOutcome> => {

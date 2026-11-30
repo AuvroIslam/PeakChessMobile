@@ -1,21 +1,20 @@
-// Sign in / Create account / Reset password (the website's SignInPage). Email and password only:
-// Google sign-in needs the native Google SDK, which the app doesn't have yet. A guest who creates an
-// account keeps their PLO, runs and matches; signing into an account that already existed says that
+// Sign in / Create account / Reset password (the website's SignInPage): Google (Android's account
+// picker) or email and password. A guest who signs up keeps their PLO, runs and matches; signing into an account that already existed says that
 // the guest's progress stayed behind, before going back.
 import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { authErrorMessage, useAuth, type AuthOutcome } from "../lib/auth";
 import { NAME_RULE, cleanName } from "../lib/profiles";
-import { Btn, Card, Seg, TopBar, ui } from "../components/ui";
-import { C, PAD } from "../theme";
+import { Btn, Card, Press, Seg, TopBar, ui } from "../components/ui";
+import { C, PAD, R } from "../theme";
 import type { StackScreen } from "../nav";
 import { Label, Msg, acct } from "./account/common";
 
 type Mode = "signin" | "signup" | "reset";
 
 export function SignInScreen({ navigation, route }: StackScreen<"SignIn">) {
-  const { user, profile, isGuest, loading, available, signInEmail, signUpEmail, resetPassword, signOut } = useAuth();
+  const { user, profile, isGuest, loading, available, signInGoogle, signInEmail, signUpEmail, resetPassword, signOut } = useAuth();
   const insets = useSafeAreaInsets();
   const [mode, setMode] = useState<Mode>(route.params?.mode === "signup" ? "signup" : "signin");
   const [name, setNameValue] = useState("");
@@ -23,7 +22,7 @@ export function SignInScreen({ navigation, route }: StackScreen<"SignIn">) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<false | "google" | "email">(false);
   // signed into an account that already existed: the guest progress stayed behind, so say so first
   const [switched, setSwitched] = useState(false);
   const emailRef = useRef<TextInputInstance>(null);
@@ -42,6 +41,21 @@ export function SignInScreen({ navigation, route }: StackScreen<"SignIn">) {
     setInfo(null);
   }
 
+  async function google() {
+    if (busy) return;
+    setError(null);
+    setInfo(null);
+    setBusy("google");
+    try {
+      finish(await signInGoogle());
+    } catch (err) {
+      // closing the account picker is not an error worth showing
+      if ((err as { code?: string }).code !== "auth/popup-closed-by-user") setError(authErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submit() {
     if (busy) return;
     setError(null);
@@ -49,7 +63,7 @@ export function SignInScreen({ navigation, route }: StackScreen<"SignIn">) {
     const mail = email.trim();
     if (!mail) return setError("Type your email address.");
     if (mode === "reset") {
-      setBusy(true);
+      setBusy("email");
       try {
         await resetPassword(mail);
         setInfo("Check your inbox. We sent a link to set a new password.");
@@ -64,7 +78,7 @@ export function SignInScreen({ navigation, route }: StackScreen<"SignIn">) {
     const goodName = cleanName(name);
     if (mode === "signup" && !goodName) return setError(NAME_RULE);
     if (mode === "signup" && password.length < 6) return setError("Pick a longer password. It needs at least 6 characters.");
-    setBusy(true);
+    setBusy("email");
     try {
       finish(mode === "signup" ? await signUpEmail(goodName ?? name, mail, password) : await signInEmail(mail, password));
     } catch (err) {
@@ -100,7 +114,7 @@ export function SignInScreen({ navigation, route }: StackScreen<"SignIn">) {
       </Card>
     );
   } else {
-    const disabled = busy || !available;
+    const disabled = !!busy || !available;
     body = (
       <>
         <Card style={st.card}>
@@ -116,6 +130,20 @@ export function SignInScreen({ navigation, route }: StackScreen<"SignIn">) {
           )}
 
           {mode !== "reset" && (
+            <>
+              <Press onPress={google} disabled={disabled} label="Continue with Google">
+                <View style={[st.google, disabled && { opacity: 0.5 }]}>
+                  <View style={st.g}>
+                    <Text style={st.gText}>G</Text>
+                  </View>
+                  <Text style={st.googleText}>{busy === "google" ? "Opening Google" : "Continue with Google"}</Text>
+                </View>
+              </Press>
+              <View style={st.or}>
+                <View style={st.orLine} />
+                <Text style={st.orText}>or with email</Text>
+                <View style={st.orLine} />
+              </View>
             <Seg
               tone="dark"
               options={[
@@ -125,6 +153,7 @@ export function SignInScreen({ navigation, route }: StackScreen<"SignIn">) {
               value={mode}
               onChange={switchMode}
             />
+            </>
           )}
 
           <View style={st.form}>
@@ -201,12 +230,12 @@ export function SignInScreen({ navigation, route }: StackScreen<"SignIn">) {
               </Msg>
             )}
             <Btn
-              title={busy ? "One moment" : mode === "signup" ? "Create account" : mode === "reset" ? "Send reset link" : "Sign in"}
+              title={busy === "email" ? "One moment" : mode === "signup" ? "Create account" : mode === "reset" ? "Send reset link" : "Sign in"}
               icon={mode === "reset" ? "mail" : "signIn"}
               kind="primary"
               onPress={submit}
               disabled={disabled}
-              busy={busy}
+              busy={busy === "email"}
             />
             {mode === "reset" && <Btn title="Back to sign in" icon="back" kind="ghost" onPress={() => switchMode("signin")} />}
           </View>
@@ -242,5 +271,12 @@ const st = StyleSheet.create({
   form: { gap: 10 },
   field: { gap: 5 },
   labelRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  google: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 48, borderRadius: R.ctl, backgroundColor: C.raised },
+  g: { width: 22, height: 22, borderRadius: 11, backgroundColor: C.chalk, alignItems: "center", justifyContent: "center" },
+  gText: { color: C.ink, fontSize: 14, fontWeight: "800", marginTop: -1 },
+  googleText: { color: C.chalk, fontSize: 15, fontWeight: "700" },
+  or: { flexDirection: "row", alignItems: "center", gap: 10 },
+  orLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: C.rule },
+  orText: { color: C.pencil, fontSize: 12 },
   link: { color: C.chalk2, fontSize: 13, fontWeight: "600", textDecorationLine: "underline" },
 });

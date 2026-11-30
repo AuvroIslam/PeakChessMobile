@@ -16,7 +16,8 @@ Lichess accounts and settings are the same on the website and in the app.
 | **Learn** | the opening trainer; middlegame lessons and endgame drills open on the website for now |
 | **Settings** | name, linked accounts, board colours, coordinates, move dots, animation, sound, motion |
 
-Guests play straight away (an anonymous account, like the website). Signing up keeps everything.
+Guests play straight away (an anonymous account, like the website). Signing in with Google or email keeps
+everything, and a Google account is the same PeakChess account as on the website.
 
 ## How it connects
 
@@ -29,7 +30,8 @@ Guests play straight away (an anonymous account, like the website). Signing up k
 
 `src/lib/` holds the website's own logic (auth, arena client, profiles, settings sync, game import),
 copied over with small changes for the phone: storage goes through AsyncStorage (`src/lib/storage.ts`),
-sounds are pre-rendered WAV files (`scripts/make-sounds.mjs`), and Google sign-in is not wired yet.
+sounds are pre-rendered WAV files (`scripts/make-sounds.mjs`), and Google sign-in uses Android's own account
+picker instead of the website's popup.
 
 ## Run it
 
@@ -65,16 +67,18 @@ cd android && ./gradlew assembleRelease   # APK in android/app/build/outputs/apk
 Or build in the cloud with EAS: `npx eas-cli build --platform android`. For the Play Store, create
 an upload key and set it in `android/app/build.gradle` (or let EAS manage it); never commit the key.
 
-## Google sign-in (not yet)
+## Google sign-in
 
-The website signs in with a Google popup, which Android apps can't use. To add it:
-1. In the Firebase console, add an Android app with package `tech.peakchess.app` and your signing
-   key's SHA-1.
-2. Add `@react-native-google-signin/google-signin`, sign in natively, and pass the ID token to
-   `signInWithCredential(GoogleAuthProvider.credential(idToken))` in `src/lib/auth.tsx`.
+The website signs in with a Google popup; the app uses `@react-native-google-signin/google-signin`
+(Android's account picker) and passes the ID token to Firebase (`signInWithCredential` in
+`src/lib/auth.tsx`). For it to work:
 
-Until then, players who made their account with Google on the website can use email and password in the
-app once they have set a password.
+- `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` in `.env` is the project's OAuth **web** client ID
+  (Google Cloud > Credentials > "Web client (auto created by Google Service)").
+- The Firebase project has an Android app `tech.peakchess.app` with the **SHA-1 of the key that signs
+  the APK**. A build signed with a different key (your own release key, or Play App Signing) needs its
+  SHA-1 added there too, or Google sign-in fails with `DEVELOPER_ERROR`. Get it with
+  `keytool -list -v -keystore <keystore> -alias <alias>`.
 
 ## Credits
 
