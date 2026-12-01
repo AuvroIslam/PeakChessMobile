@@ -1,9 +1,18 @@
+<p align="center">
+  <img src="docs/readme/banner.png" alt="PeakChess: ranked chess puzzles, battles and lessons" width="100%">
+</p>
+
 # PeakChess for Android
 
 The PeakChess app: ranked one-on-one puzzle battles, solo runs, the leaderboard and the opening trainer,
 on your phone. It is built with React Native (Expo) and uses the **same accounts and database as
 [peakchess.tech](https://peakchess.tech)**, so your PLO, match history, run bests, linked Chess.com /
 Lichess accounts and settings are the same on the website and in the app.
+
+**Download:** the latest APK is on the [releases page](https://github.com/AuvroIslam/PeakChessMobile/releases)
+(Android 7.0 or newer; allow installing from your browser the first time).
+
+<img src="docs/readme/arena.png" alt="Ranked puzzle battles: a puzzle in play, the Arena and the leaderboard on a phone" width="100%">
 
 ## What's in the app
 
@@ -26,7 +35,7 @@ everything, and a Google account is the same PeakChess account as on the website
 | Accounts, PLO, leaderboard, matches, synced settings | Firebase project `chessmove` (same as the website; rules live in the website repo) |
 | Ranked and friend matches | the PeakChess API server, `wss://chessmove-api.onrender.com/ws` |
 | Practice puzzles and positions for the runs | `https://peakchess.tech/data/*.json` |
-| Linked games | the public Chess.com and Lichess APIs |
+| Linked games | the public Chess.com and Lichess APIs. Lichess refuses game exports to unidentified clients (Android's networking says `okhttp`), so the app sends `User-Agent: PeakChess/1.0 (Android; +https://peakchess.tech)` |
 
 `src/lib/` holds the website's own logic (auth, arena client, profiles, settings sync, game import),
 copied over with small changes for the phone: storage goes through AsyncStorage (`src/lib/storage.ts`),

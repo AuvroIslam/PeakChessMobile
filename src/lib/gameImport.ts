@@ -41,10 +41,14 @@ export async function fetchRecentGames(site: GameSite, username: string): Promis
   return site === "chesscom" ? fromChessCom(name) : fromLichess(name);
 }
 
+// Lichess refuses game exports to unidentified clients (Android's networking sends "okhttp/..."),
+// so requests from the app say who they are, as Lichess asks API clients to.
+const USER_AGENT = "PeakChess/1.0 (Android; +https://peakchess.tech)";
+
 async function get(url: string, site: GameSite, name: string, accept = "application/json"): Promise<Response> {
   let res: Response;
   try {
-    res = await fetch(url, { headers: { Accept: accept } });
+    res = await fetch(url, { headers: { Accept: accept, "User-Agent": USER_AGENT } });
   } catch {
     throw new ImportError(`Couldn't reach ${SITE_LABEL[site]}. Check your connection and try again.`);
   }
@@ -139,7 +143,19 @@ interface LichessGame {
 
 async function fromLichess(name: string): Promise<ImportedGame[]> {
   const url = `https://lichess.org/api/games/user/${encodeURIComponent(name)}?max=${WANT + 10}&pgnInJson=true&opening=true&finished=true`;
-  const text = await (await get(url, "lichess", name, "application/x-ndjson")).text();
+  let res: Response;
+  try {
+    res = await get(url, "lichess", name, "application/x-ndjson");
+  } catch (e) {
+    // Lichess answers 404 to game exports it won't serve (e.g. from clients it treats as scripts), not only for
+    // unknown players. Only say the player doesn't exist if their profile is missing too.
+    if (e instanceof ImportError && /no Lichess player/.test(e.message)) {
+      await checkPlayer("lichess", name);
+      throw new ImportError(`Lichess didn't send ${name}'s games just now. Try again in a minute.`);
+    }
+    throw e;
+  }
+  const text = await res.text();
   const user = name.toLowerCase();
   const who = (s: LichessSide): ImportedPlayer => ({ name: s.user?.name ?? (s.aiLevel ? `Stockfish level ${s.aiLevel}` : "Anonymous"), rating: s.rating });
   const out: ImportedGame[] = [];
