@@ -29,6 +29,8 @@ export type StackParams = {
   Settings: { tab?: "profile" | "accounts" | "board" | "sound" | "appearance" } | undefined;
   Openings: undefined;
   Opening: { id: string };
+  /** a game to review: its PGN, the side the player had, and how to name it ("your game vs X") */
+  Review: { pgn: string; side?: "w" | "b"; label?: string };
 };
 
 export type StackScreen<K extends keyof StackParams> = NativeStackScreenProps<StackParams, K>;

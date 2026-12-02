@@ -1,9 +1,9 @@
 // Games from the player's linked Chess.com / Lichess accounts (website: components/ImportedGames.tsx):
 //   GameRows     the list of game cards (".rv-game")
 //   LinkedGames  the profile's Chess.com and Lichess tabs: the games, or a box to link the account
-// The app has no game review (it needs the engine), so tapping a game opens it on its own site.
+// Tapping a game opens its review (screens/ReviewScreen.tsx).
 import { useEffect, useState } from "react";
-import { Linking, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { checkPlayer, fetchRecentGames, ImportError, setLinked, SITE_LABEL, useLinked, type GameSite, type ImportedGame } from "../../lib/gameImport";
 import { Icon, type IconName } from "../../components/Icon";
@@ -23,12 +23,14 @@ export function gameUrl(g: ImportedGame): string | null {
   return null;
 }
 
-function open(g: ImportedGame) {
-  const url = gameUrl(g);
-  if (url) Linking.openURL(url).catch(() => undefined);
+
+/** "your game vs Hikaru", for the review's loading card */
+export function reviewLabel(g: ImportedGame): string {
+  return `your game vs ${(g.mySide === "w" ? g.black : g.white).name}`;
 }
 
 export function GameRows({ games, loading = false }: { games: ImportedGame[]; loading?: boolean }) {
+  const nav = useNavigation();
   if (loading && !games.length)
     return (
       <View style={st.list} accessibilityLabel="Loading">
@@ -41,9 +43,13 @@ export function GameRows({ games, loading = false }: { games: ImportedGame[]; lo
     <View style={st.list}>
       {games.map((g) => {
         const opp = g.mySide === "w" ? g.black : g.white;
-        const url = gameUrl(g);
         return (
-          <Press key={g.id} onPress={url ? () => open(g) : undefined} disabled={!url} label={`${RESULT_LABEL[g.result]} vs ${opp.name}`} style={st.game}>
+          <Press
+            key={g.id}
+            onPress={() => nav.navigate("Review", { pgn: g.pgn, side: g.mySide, label: reviewLabel(g) })}
+            label={`Review: ${RESULT_LABEL[g.result]} vs ${opp.name}`}
+            style={st.game}
+          >
             <View style={[st.result, g.result === "win" ? st.win : g.result === "loss" ? st.loss : st.draw]}>
               <Text style={[st.resultText, { color: g.result === "win" ? C.green : g.result === "loss" ? C.red : C.chalk2 }]}>{RESULT_LABEL[g.result]}</Text>
             </View>
@@ -67,7 +73,7 @@ export function GameRows({ games, loading = false }: { games: ImportedGame[]; lo
                 </Text>
               ) : null}
             </View>
-            {url ? <Icon name="next" size={18} color={C.pencil} /> : null}
+            <Icon name="next" size={18} color={C.pencil} />
           </Press>
         );
       })}

@@ -29,6 +29,8 @@ import { SettingsScreen } from "./src/screens/SettingsScreen";
 import { SignInScreen } from "./src/screens/SignInScreen";
 import { OpeningsScreen } from "./src/screens/OpeningsScreen";
 import { OpeningScreen } from "./src/screens/OpeningScreen";
+import { ReviewScreen } from "./src/screens/ReviewScreen";
+import { EngineHost } from "./src/components/EngineHost";
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 startCloudPrefs();
@@ -78,6 +80,7 @@ export default function App() {
   return (
     <SafeAreaProvider style={{ backgroundColor: C.hall }}>
       <StatusBar style="light" />
+      <EngineHost />
       <AuthProvider>
         <ArenaProvider>
           <NavigationContainer theme={THEME}>
@@ -91,6 +94,7 @@ export default function App() {
               <Stack.Screen name="Settings" component={SettingsScreen} />
               <Stack.Screen name="Openings" component={OpeningsScreen} />
               <Stack.Screen name="Opening" component={OpeningScreen} />
+              <Stack.Screen name="Review" component={ReviewScreen} />
             </Stack.Navigator>
           </NavigationContainer>
         </ArenaProvider>

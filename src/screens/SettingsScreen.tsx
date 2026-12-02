@@ -288,6 +288,9 @@ function BoardTab() {
         <Row title="Highlight the last move" text="Colour the squares the last move went from and to.">
           <Toggle value={s.lastMove} onChange={(v) => updateSettings({ lastMove: v })} label="Highlight the last move" />
         </Row>
+        <Row title="Show the best move" text="In game review, always show the engine's best move.">
+          <Toggle value={s.showBest} onChange={(v) => updateSettings({ showBest: v })} label="Show the best move" />
+        </Row>
         <Row title="Piece animation" stack>
           <Seg
             tone="dark"
