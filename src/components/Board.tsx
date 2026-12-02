@@ -77,6 +77,14 @@ export function Board({ fen, size: wanted, orientation = "white", onMove, movabl
   const turn = game?.turn() === "w" ? "white" : "black";
   const canMove = !still && !!game && !!onMove && (movable === "both" || movable === turn) && !game.isGameOver();
 
+  // the board was locked (time up, waiting for a verdict): drop the selection and its dots
+  useEffect(() => {
+    if (!canMove) {
+      setSelected(null);
+      setDrag(null);
+    }
+  }, [canMove]);
+
   const targets = useMemo(() => (game && selected ? game.moves({ square: selected, verbose: true }).map((m) => m.to as string) : []), [game, selected]);
 
   // the piece that just moved slides in from where it was
@@ -121,7 +129,9 @@ export function Board({ fen, size: wanted, orientation = "white", onMove, movabl
   // refs so the responder (made once) always sees this render's values
   const live = useRef({ canMove, selected, targets, ownPiece, tryMove, squareAt });
   live.current = { canMove, selected, targets, ownPiece, tryMove, squareAt };
-  const pressed = useRef<{ sq: Square | null; moved: boolean }>({ sq: null, moved: false });
+  // what was selected before this touch began: pressing a piece selects it at once (for the drag),
+  // so a tap has to compare against the selection it started from
+  const pressed = useRef<{ sq: Square | null; moved: boolean; prev: Square | null; prevTargets: string[] }>({ sq: null, moved: false, prev: null, prevTargets: [] });
 
   const responder = useMemo(
     () =>
@@ -133,7 +143,7 @@ export function Board({ fen, size: wanted, orientation = "white", onMove, movabl
           const { locationX, locationY, pageX, pageY } = e.nativeEvent;
           origin.current = { x: pageX - locationX, y: pageY - locationY };
           const s0 = live.current.squareAt(locationX, locationY);
-          pressed.current = { sq: s0, moved: false };
+          pressed.current = { sq: s0, moved: false, prev: live.current.selected, prevTargets: live.current.targets };
           if (live.current.ownPiece(s0)) {
             setSelected(s0);
             setDrag(s0);
@@ -159,12 +169,14 @@ export function Board({ fen, size: wanted, orientation = "white", onMove, movabl
             }
             return;
           }
-          // a tap
+          // a tap: a legal square moves the selected piece, the selected piece again lets go of it,
+          // another own piece takes over the selection, anything else clears it
           if (!start) return;
-          if (L.selected && L.selected !== start && L.targets.includes(start)) {
-            L.tryMove(L.selected, start);
+          const { prev, prevTargets } = pressed.current;
+          if (prev && prev !== start && prevTargets.includes(start)) {
+            L.tryMove(prev, start);
             setSelected(null);
-          } else if (L.ownPiece(start)) setSelected(L.selected === start && !pressed.current.moved ? null : start);
+          } else if (L.ownPiece(start)) setSelected(prev === start ? null : start);
           else setSelected(null);
         },
         onPanResponderTerminate: () => setDrag(null),
