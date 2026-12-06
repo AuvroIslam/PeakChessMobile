@@ -113,12 +113,22 @@ export function Press({
     if (motion === "reduced") return;
     Animated.spring(v, { toValue: x, useNativeDriver: true, speed: 40, bounciness: 6 }).start();
   };
+  // the style goes on the pressable itself, so width, flex and alignSelf take part in the parent's layout
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} onPressIn={() => to(scale)} onPressOut={() => to(1)}>
-      <Animated.View style={[style, { transform: [{ scale: v }] }]}>{children}</Animated.View>
-    </Pressable>
+    <APressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPressIn={() => to(scale)}
+      onPressOut={() => to(1)}
+      style={[style, { transform: [{ scale: v }] }]}
+    >
+      {children}
+    </APressable>
   );
 }
+const APressable = Animated.createAnimatedComponent(Pressable);
 
 export function Card({ children, style, tone = "plain" }: { children: ReactNode; style?: StyleProp<ViewStyle>; tone?: "plain" | "brand" | "cream" }) {
   return (

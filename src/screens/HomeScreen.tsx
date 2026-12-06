@@ -254,7 +254,8 @@ const st = StyleSheet.create({
   widgetName: { color: C.chalk, fontWeight: "700", fontSize: 13.5 },
   widgetCap: { color: C.pencil, fontSize: 12 },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  tile: { width: "47.9%" as unknown as number, minHeight: 186, borderRadius: 20, backgroundColor: C.table, paddingHorizontal: 16, paddingTop: 16, overflow: "hidden" },
+  // two to a row: each starts at 40% and grows to share what's left after the gap
+  tile: { flexBasis: "40%", flexGrow: 1, minHeight: 186, borderRadius: 20, backgroundColor: C.table, paddingHorizontal: 16, paddingTop: 16, overflow: "hidden" },
   tileTitle: { color: C.chalk, fontSize: 17, fontWeight: "800", letterSpacing: -0.3 },
   tileSub: { color: C.pencil, fontSize: 13, marginTop: 2 },
   subB: { color: C.chalk, fontWeight: "700" },

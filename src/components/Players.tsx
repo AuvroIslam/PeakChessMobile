@@ -59,7 +59,7 @@ export function useRunBests(): Record<RunType, number> {
   return { puzzle: getLocalRunBest("puzzle"), position: getLocalRunBest("position") };
 }
 
-/** One leaderboard row: rank, avatar and name (opens the profile), PLO, and games unless compact. */
+/** One leaderboard row: rank, avatar and name (opens the profile), and PLO (compact: a smaller avatar). */
 export function LeaderLine({ row, rank, me, compact, first }: { row: Profile; rank: number; me?: boolean; compact?: boolean; first?: boolean }) {
   const nav = useNavigation();
   return (
@@ -82,7 +82,6 @@ export function LeaderLine({ row, rank, me, compact, first }: { row: Profile; ra
         )}
       </View>
       <Text style={st.plo}>{Math.round(row.plo)}</Text>
-      {!compact && <Text style={st.games}>{row.games}</Text>}
     </Pressable>
   );
 }
@@ -94,7 +93,6 @@ export function LeaderHead() {
       <Text style={[st.head, { width: 34, textAlign: "center" }]}>#</Text>
       <Text style={[st.head, { flex: 1 }]}>Player</Text>
       <Text style={[st.head, { width: 60, textAlign: "right" }]}>PLO</Text>
-      <Text style={[st.head, { width: 52, textAlign: "right" }]}>Games</Text>
     </View>
   );
 }
@@ -122,6 +120,5 @@ const st = StyleSheet.create({
   you: { backgroundColor: C.green, borderRadius: R.mark, paddingHorizontal: 6, paddingVertical: 1 },
   youText: { color: C.ink, fontSize: 11, fontWeight: "800" },
   plo: { width: 60, textAlign: "right", color: C.chalk, fontWeight: "800", fontVariant: ["tabular-nums"] },
-  games: { width: 52, textAlign: "right", color: C.pencil, fontVariant: ["tabular-nums"] },
   head: { color: C.pencil, fontSize: 12, fontWeight: "700", letterSpacing: 0.7, textTransform: "uppercase" },
 });

@@ -3,7 +3,7 @@
     "name": "PeakChess",
     "slug": "peakchess",
     "scheme": "peakchess",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "tech.peakchess.app",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#739552",
         "foregroundImage": "./assets/android-icon-foreground.png",

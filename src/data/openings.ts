@@ -688,6 +688,60 @@ export const OPENINGS: Opening[] = [
       },
     ],
   },
+  // Catalan Opening. Theory: https://en.wikipedia.org/wiki/Catalan_Opening
+  // White plays d4 + c4 and fianchettoes the light-squared bishop to g2, aiming down the long diagonal.
+  // At club level Black mostly answers with ...d5 and either takes on c4 (Open) or holds with ...Be7 (Closed).
+  {
+    id: "catalan",
+    name: "Catalan Opening",
+    eco: "E01-E09",
+    side: "white",
+    level: "Intermediate",
+    icon: "bishop",
+    tagline: "A bishop on g2 aimed at the queenside.",
+    description:
+      "After 1.d4 Nf6 2.c4 e6, White plays 3.g3 and puts the bishop on g2. It looks quiet, but that bishop presses on b7 and a8 for the whole game. If Black takes on c4, you win the pawn back with Qc2 or Qa4. If Black holds back, you get a lasting space edge.",
+    ideas: [
+      "The g2-bishop is your best piece. Keep the long diagonal open and aim it at b7 and a8.",
+      "If Black takes on c4, don't rush. Castle, then win the pawn back with Qc2 or Qa4.",
+      "If Black grabs c4 and tries to keep it with ...b5, the diagonal opens: Ne5 hits the a8-rook.",
+      "In the Closed lines, prepare e4 with Qc2, Nbd2 and Rd1.",
+    ],
+    lines: [
+      {
+        id: "open",
+        name: "Open Catalan (4...dxc4)",
+        kind: "main",
+        weight: 45,
+        summary: "Black takes on c4. Castle, win the pawn back with Qc2 and Qxc4, then use the long diagonal.",
+        pgn: `1.d4 Nf6 2.c4 e6 3.g3 {The Catalan: the bishop is going to g2.} d5 4.Bg2 {Aims down the long diagonal toward b7 and a8.} dxc4 {Black takes the pawn. You'll get it back.} 5.Nf3 {Develop first. The pawn on c4 isn't going anywhere.} Be7 6.O-O O-O 7.Qc2 {Hit the c4 pawn.} a6 {Black wants ...b5 to hold on to it.} 8.Qxc4 {Take it now, before ...b5.} b5 {Kicks the queen and gets ready for ...Bb7.} 9.Qc2 Bb7 10.Bd2 {Simple development. Next Rc1 and Ba5 to press on c7.} Nbd7 11.Rc1 {Your rook sits on the open c-file and your bishop on g2 still eyes the queenside.}`,
+      },
+      {
+        id: "closed",
+        name: "Closed Catalan (4...Be7)",
+        kind: "alternative",
+        weight: 35,
+        summary: "Black holds d5 and develops. Castle, then prepare e4 with Qc2 and Nbd2.",
+        pgn: `1.d4 Nf6 2.c4 e6 3.g3 d5 4.Bg2 Be7 {Black keeps the pawn on d5 and develops calmly.} 5.Nf3 O-O 6.O-O Nbd7 7.Qc2 {Supports e4, your main break.} c6 {Black makes d5 rock solid.} 8.Nbd2 {The knight backs up e4.} b6 9.e4 {Strike in the center.} Bb7 10.b3 {Guard c4 and get ready for Bb2. You have more space and an easy game.}`,
+      },
+      {
+        id: "bb4-check",
+        name: "4...Bb4+ check",
+        kind: "alternative",
+        weight: 20,
+        summary: "Black checks to trade off your dark-squared bishop. Block with Bd2, castle and play Qc2.",
+        pgn: `1.d4 Nf6 2.c4 e6 3.g3 d5 4.Bg2 Bb4+ {A check to disturb your development.} 5.Bd2 {Block with the bishop and offer a trade.} Be7 {Black drops back. Now your bishop on d2 is a bit passive, so it'll go to f4 later.} 6.Nf3 O-O 7.O-O c6 8.Qc2 Nbd7 9.Rd1 {Put the rook opposite Black's queen and support e4.} b6 10.Bf4 {The bishop finds a better diagonal.} Bb7 11.Nc3 {Fully developed. Next comes e4.}`,
+      },
+      {
+        id: "long-diagonal-trap",
+        name: "Trap: ...b5? and the long diagonal",
+        kind: "trap",
+        weight: 8,
+        summary: "If Black takes on c4 and keeps it with ...b5, Ne5 opens the g2-bishop onto the a8-rook and you win the exchange.",
+        pgn: `1.d4 Nf6 2.c4 e6 3.g3 d5 4.Bg2 dxc4 5.Nf3 b5? {Trying to keep the extra pawn. But now nothing stands between your g2-bishop and a8 except your own knight.} 6.Ne5! {Move the knight and the bishop hits the a8-rook.} c6? {It blocks the diagonal, but the pawn on c6 can be taken. 6...Nd5 was better.} 7.Nxc6! {Take it anyway.} Nxc6 8.Bxc6+ {Check, and the bishop still attacks the rook.} Bd7 9.Bxa8 Qxa8 {Now the queen eyes your rook on h1 down the same diagonal.} 10.O-O {Castle and the rook is safe. You won a rook for a bishop: you're up the exchange.}`,
+      },
+    ],
+  },
 ];
 
 // ---------------------------------------------------------------------------
