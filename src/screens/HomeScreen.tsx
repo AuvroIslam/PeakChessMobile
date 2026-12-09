@@ -31,7 +31,7 @@ const MODES: Record<ArenaModeName, { label: string; title: string; lead: string 
   position: {
     label: "Positions",
     title: "Position battles, one on one.",
-    lead: "Three minutes, the same pairs of positions for you and a player near your level. Pick the better one more often to win PLO.",
+    lead: "Three minutes, the same pairs of positions for you and a player near your level. Pick the better one more often to win PLO. A wrong pick costs a point.",
   },
 };
 
